@@ -1,0 +1,58 @@
+{
+  "workoutRoutines": [
+    {
+      "id": 1,
+      "name": "Upper Body Strength",
+      "description": "Full upper body workout focusing on pushing and pulling movements with dumbbells",
+      "sets": 3,
+      "reps": "12-15 reps",
+      "equipment": ["Dumbbells"],
+      "difficulty": "intermediate"
+    },
+    {
+      "id": 2,
+      "name": "Lower Body Power",
+      "description": "Explosive lower body workout targeting legs and glutes with explosive movements",
+      "sets": 3,
+      "reps": "10-12 reps",
+      "equipment": ["Dumbbells"],
+      "difficulty": "intermediate"
+    },
+    {
+      "id": 3,
+      "name": "Full Body Circuit",
+      "description": "Complete body workout with alternating exercises to maximize calorie burn",
+      "sets": 4,
+      "reps": "15-20 reps",
+      "equipment": ["Dumbbells"],
+      "difficulty": "beginner"
+    },
+    {
+      "id": 4,
+      "name": "Back & Biceps",
+      "description": "Focused workout targeting the back and bicep muscles with compound movements",
+      "sets": 3,
+      "reps": "10-12 reps",
+      "equipment": ["Dumbbells"],
+      "difficulty": "intermediate"
+    },
+    {
+      "id": 5,
+      "name": "Chest & Triceps",
+      "description": "Workout designed to build the chest and triceps with various push movements",
+      "sets": 3,
+      "reps": "12-15 reps",
+      "equipment": ["Dumbbells"],
+      "difficulty": "intermediate"
+    },
+    {
+      "id": 6,
+      "name": "Core & Abs",
+      "description": "Isolation exercises for the abdominal muscles and core stability",
+      "sets": 3,
+      "reps": "15-20 reps",
+      "equipment": ["Dumbbells"],
+      "difficulty": "beginner"
+    }
+  ]
+}
