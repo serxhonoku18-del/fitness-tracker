@@ -1,48 +1,54 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
+import {
+  calculateBMR,
+  calculateTDEE,
+  calculateCalorieDeficit,
+  calculateMacronutrients,
+} from '../utils/calculations';
+
+type Gender = 'male' | 'female';
 
 interface UserStats {
   age: number;
-  weight: number; // in kg
-  height: number; // in cm
+  weight: number;
+  height: number;
+  gender: Gender;
 }
+
+const ACTIVITY_LEVEL = 1.55;
+const WEIGHT_LOSS_GOAL_KG = 30;
+const TIMEFRAME_WEEKS = 12;
 
 const CalorieCalculator: React.FC = () => {
   const [userStats, setUserStats] = useState<UserStats>({
     age: 23,
     weight: 130,
-    height: 188
+    height: 188,
+    gender: 'male',
   });
-  
-  const [bmr, setBmr] = useState<number>(0);
-  const [tdee, setTdee] = useState<number>(0);
-  const [weightLossPlan, setWeightLossPlan] = useState<number>(0);
 
-  useEffect(() => {
-    // Calculate BMR using Mifflin-St Jeor Equation
-    const calculatedBmr = 10 * userStats.weight + 6.25 * userStats.height - 5 * userStats.age + 5;
-    setBmr(calculatedBmr);
-    
-    // Calculate TDEE (Total Daily Energy Expenditure) assuming moderate activity
-    const calculatedTdee = calculatedBmr * 1.55;
-    setTdee(calculatedTdee);
-    
-    // Calculate weight loss plan: 30kg in 12 weeks = 2.5kg/week
-    setWeightLossPlan(2500); // 2500 calories deficit per day for 2.5kg/week weight loss
+  const { bmr, tdee, deficit, intake, macros } = useMemo(() => {
+    const bmrVal = calculateBMR(userStats.weight, userStats.height, userStats.age, userStats.gender);
+    const tdeeVal = calculateTDEE(bmrVal, ACTIVITY_LEVEL);
+    const deficitVal = calculateCalorieDeficit(WEIGHT_LOSS_GOAL_KG, TIMEFRAME_WEEKS);
+    const intakeVal = Math.max(1200, Math.round(tdeeVal - deficitVal));
+    const macrosVal = calculateMacronutrients(intakeVal);
+    return { bmr: bmrVal, tdee: tdeeVal, deficit: deficitVal, intake: intakeVal, macros: macrosVal };
   }, [userStats]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    setUserStats({
-      ...userStats,
-      [name]: parseInt(value) || 0
-    });
+    setUserStats((prev) => ({
+      ...prev,
+      [name]: name === 'gender' ? (value as Gender) : parseInt(value, 10) || 0,
+    }));
   };
 
   return (
     <div className="bg-white p-6 rounded-lg shadow-md">
       <h2 className="text-2xl font-bold mb-4">Calorie Calculator</h2>
-      
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Age</label>
           <input
@@ -73,26 +79,56 @@ const CalorieCalculator: React.FC = () => {
             className="w-full px-3 py-2 border border-gray-300 rounded-md"
           />
         </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+          <select
+            name="gender"
+            value={userStats.gender}
+            onChange={handleInputChange}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md"
+          >
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
       </div>
 
       <div className="bg-blue-50 p-4 rounded-lg mb-6">
         <h3 className="font-bold text-lg mb-2">Your Results</h3>
-        <div className="space-y-2">
-          <p>BMR (Basal Metabolic Rate): <span className="font-semibold">{Math.round(bmr)} kcal/day</span></p>
-          <p>TDEE (Total Daily Energy Expenditure): <span className="font-semibold">{Math.round(tdee)} kcal/day</span></p>
-          <p>Calorie Deficit for Weight Loss: <span className="font-semibold">{weightLossPlan} kcal/day</span></p>
+        <div className="space-y-1">
+          <p>BMR: <span className="font-semibold">{Math.round(bmr)} kcal/day</span></p>
+          <p>TDEE (moderate activity): <span className="font-semibold">{Math.round(tdee)} kcal/day</span></p>
+          <p>Required deficit: <span className="font-semibold">{deficit} kcal/day</span></p>
+          <p>Suggested intake: <span className="font-semibold">{intake} kcal/day</span></p>
         </div>
       </div>
 
-      <div className="mb-6">
+      <div className="bg-gray-50 p-4 rounded-lg mb-6">
+        <h3 className="font-bold text-lg mb-2">Macronutrients (30/50/20)</h3>
+        <div className="grid grid-cols-3 gap-2 text-center">
+          <div>
+            <div className="text-2xl font-bold text-blue-600">{macros.protein}g</div>
+            <div className="text-sm text-gray-600">Protein</div>
+          </div>
+          <div>
+            <div className="text-2xl font-bold text-green-600">{macros.carbs}g</div>
+            <div className="text-sm text-gray-600">Carbs</div>
+          </div>
+          <div>
+            <div className="text-2xl font-bold text-yellow-600">{macros.fat}g</div>
+            <div className="text-sm text-gray-600">Fat</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
         <h3 className="font-bold text-lg mb-2">Weight Loss Plan</h3>
-        <p className="mb-2">30kg weight loss in 12 weeks (2.5kg/week)</p>
-        <p className="mb-2">This plan includes:</p>
-        <ul className="list-disc pl-5 space-y-1">
-          <li>Caloric deficit of {weightLossPlan} kcal/day</li>
-          <li>Regular exercise routines</li>
-          <li>Nutrition guidance</li>
-        </ul>
+        <p className="mb-2">
+          {WEIGHT_LOSS_GOAL_KG}kg in {TIMEFRAME_WEEKS} weeks ({(WEIGHT_LOSS_GOAL_KG / TIMEFRAME_WEEKS).toFixed(2)} kg/week)
+        </p>
+        <p className="text-sm text-gray-600 italic">
+          Aggressive deficits below 1200 kcal/day are not recommended — consult a professional.
+        </p>
       </div>
     </div>
   );
